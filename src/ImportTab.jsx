@@ -77,6 +77,18 @@ function importEvents(rows) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// 메일 자동입력(tools/mail-sync)이 남긴 확인 거리
+const reviewCount = (r) => (r.mailReview || []).length + (r.needsReview ? 1 : 0);
+const showVal = (v) => (v === true ? "완료" : v === false ? "미완료" : v === "" || v == null ? "(비어 있음)" : String(v));
+function addPreview(x) {
+  try {
+    const o = JSON.parse(x.proposed);
+    return [o.type || o.name, o.amount && `금액 ${o.amount}`, o.due && `결제일 ${o.due}`, o.memo].filter(Boolean).join(" · ");
+  } catch {
+    return String(x.proposed);
+  }
+}
+
 function newShipment(company) {
   return {
     company, item: "", qty: "", unit: "MT", seller: "", currency: "USD", amount: "", stage: "계약",
@@ -242,6 +254,81 @@ export default function ImportTab({ user, isAdmin, isMobile }) {
     </label>
   );
 
+  const applyReview = (i, accept) => mutate((x) => {
+    const it = (x.mailReview || [])[i];
+    if (!it) return;
+    if (accept) {
+      if (it.kind === "add") {
+        try { (x[it.path] = x[it.path] || []).push(JSON.parse(it.proposed)); } catch { /* 읽을 수 없는 제안은 버림 */ }
+      } else {
+        setPath(x, it.path, it.proposed);
+      }
+    }
+    x.mailReview.splice(i, 1);
+  });
+
+  const undoChange = (i) => mutate((x) => {
+    const c = (x.mailChanges || [])[i];
+    if (!c) return;
+    setPath(x, c.path, c.from);
+    x.mailChanges.splice(i, 1);
+  });
+
+  const renderMail = (r) => {
+    const rv = r.mailReview || [];
+    const log = r.mailLog || [];
+    const ch = r.mailChanges || [];
+    if (!rv.length && !r.needsReview && !log.length && !ch.length) return null;
+    return (
+      <section className="imp-blk imp-mail"><h3>메일 자동입력</h3>
+        {r.needsReview && (
+          <div className="imp-flex imp-mailnew">
+            <span>메일을 보고 새로 만든 수입 건이에요. 내용을 확인해 주세요.</span>
+            <button className="imp-btn imp-small imp-primary" onClick={() => setField("needsReview", false)}>확인 완료</button>
+          </div>
+        )}
+        {rv.length > 0 && <div className="imp-hint" style={{ margin: "6px 0" }}>이미 값이 있어 그대로 두고, 메일에 다르게 적힌 내용이에요. 맞는 것만 반영해 주세요.</div>}
+        {rv.map((x, i) => (
+          <div key={i} className="imp-rv">
+            <div>
+              <b>{x.label || x.path}</b>{" "}
+              {x.kind === "add"
+                ? <span>새 줄: {addPreview(x)}</span>
+                : <span><span className="imp-old">{showVal(x.current)}</span> → <span className="imp-new">{showVal(x.proposed)}</span></span>}
+              <div className="imp-mute" style={{ fontSize: 12 }}>{x.date} · {x.subject}</div>
+            </div>
+            <div className="imp-flex">
+              <button className="imp-btn imp-small imp-primary" onClick={() => applyReview(i, true)}>반영</button>
+              <button className="imp-btn imp-small" onClick={() => applyReview(i, false)}>무시</button>
+            </div>
+          </div>
+        ))}
+        {ch.length > 0 && (
+          <details style={{ marginTop: 8 }}>
+            <summary className="imp-mute">후속 메일로 자동으로 바뀐 내용 {ch.length}건</summary>
+            {ch.map((c, i) => ({ c, i })).reverse().map(({ c, i }) => (
+              <div key={i} className="imp-rv">
+                <div>
+                  <b>{c.label || c.path}</b> <span className="imp-old">{showVal(c.from)}</span> → <span className="imp-new">{showVal(c.to)}</span>
+                  <div className="imp-mute" style={{ fontSize: 12 }}>{c.date} · {c.subject}</div>
+                </div>
+                <button className="imp-btn imp-small" onClick={() => undoChange(i)}>되돌리기</button>
+              </div>
+            ))}
+          </details>
+        )}
+        {log.length > 0 && (
+          <details style={{ marginTop: 8 }}>
+            <summary className="imp-mute">메일 기록 {log.length}건</summary>
+            {[...log].reverse().map((l, i) => (
+              <div key={i} className="imp-mute" style={{ fontSize: 12, padding: "3px 0" }}>{l.date} · {l.subject} — {l.result}</div>
+            ))}
+          </details>
+        )}
+      </section>
+    );
+  };
+
   const renderDetail = () => {
     if (!selRow) return <div className="imp-empty">왼쪽에서 수입 건을 고르세요.</div>;
     const r = selRow;
@@ -269,6 +356,7 @@ export default function ImportTab({ user, isAdmin, isMobile }) {
           </div>
         )}
         {r.note && <div className="imp-hint" style={{ marginBottom: 8 }}>{r.note}</div>}
+        {renderMail(r)}
 
         <section className="imp-blk"><h3>계약</h3><div className="imp-grid">
           {S({ p: "company", label: "회사", opts: COMPANIES })}
@@ -432,6 +520,9 @@ export default function ImportTab({ user, isAdmin, isMobile }) {
             <div className="imp-card">
               <div className="imp-listhead">
                 <b>{visible.length}건</b>
+                {visible.some((r) => reviewCount(r) > 0) && (
+                  <span className="imp-chip imp-review">확인 필요 {visible.filter((r) => reviewCount(r) > 0).length}건</span>
+                )}
                 <button className="imp-btn imp-primary imp-small" onClick={addShipment}>+ 새 수입 건</button>
               </div>
               {visible.length === 0 && <div className="imp-empty">아직 수입 건이 없어요.</div>}
@@ -446,6 +537,7 @@ export default function ImportTab({ user, isAdmin, isMobile }) {
                     </div>
                     <div className="imp-stage">
                       <span className="imp-chip">{r.company}</span>{r.sample && <> <span className="imp-chip imp-sample">예시</span></>}
+                      {reviewCount(r) > 0 && <> <span className="imp-chip imp-review">확인 {reviewCount(r)}</span></>}
                       <div style={{ marginTop: 4 }}>{r.stage}</div>
                       {k.perKg > 0 && <div className="imp-mono">{fmt(k.perKg, 1)}원/kg</div>}
                     </div>
