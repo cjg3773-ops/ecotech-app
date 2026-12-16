@@ -6,6 +6,7 @@ import {
   query, orderBy, doc, updateDoc, deleteDoc, setDoc, getDoc
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import ImportTab from "./ImportTab";
 
 const ADMIN_EMAIL = "cjg3773@gmail.com";
 const AV_BG = ["#E6F1FB","#E1F5EE","#FAECE7","#EEEDFE","#FBEAF0","#FAEEDA","#EAF3DE","#F1EFE8"];
@@ -926,6 +927,7 @@ export default function App() {
   const [staffList, setStaffList] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [allEvents, setAllEvents] = useState([]);
+  const [importRows, setImportRows] = useState([]);
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1006,6 +1008,12 @@ export default function App() {
     return unsub;
   }, [user, approvalStatus]);
 
+  useEffect(() => {
+    if (!user || approvalStatus !== "approved") return;
+    const unsub = onSnapshot(collection(db,"importShipments"), snap => setImportRows(snap.docs.map(d => ({ id:d.id, ...d.data() }))), () => setImportRows([]));
+    return unsub;
+  }, [user, approvalStatus]);
+
   const getEventsForName = (name) => todayEvents.filter(e => (e.staffs && e.staffs.includes(name)) || e.staff === name);
 
   const resolveStaffName = (ou) => {
@@ -1056,13 +1064,14 @@ export default function App() {
     ["staff","직원업무"],
     ["schedule","일정관리"],
     ["delivery","납품·물류"],
+    ["import","수입 관리"],
   ];
   const channels = ["전체공지","영업팀","물류팀"];
 
   const goTab = (t) => { setTab(t); setDrawerOpen(false); };
   const goChat = (ch) => { setTab("chat"); setChannel(ch); setDrawerOpen(false); };
 
-  const tabLabel = tab==="dashboard"?"전체현황":tab==="sales"?"영업 프로젝트":tab==="staff"?"직원업무":tab==="schedule"?"일정관리":tab==="delivery"?"납품·물류":"# "+channel;
+  const tabLabel = tab==="dashboard"?"전체현황":tab==="sales"?"영업 프로젝트":tab==="staff"?"직원업무":tab==="schedule"?"일정관리":tab==="delivery"?"납품·물류":tab==="import"?"수입 관리":"# "+channel;
 
   const PendingList = () => (
     user.email === ADMIN_EMAIL && pendingUsers.length > 0 && (
@@ -1184,6 +1193,10 @@ export default function App() {
                   <div style={{ fontSize:11, color:"#888", marginBottom:4 }}>일정관리</div>
                   <div style={{ fontSize:22, fontWeight:500 }}>바로가기</div>
                 </div>
+                <div onClick={() => goTab("import")} style={{ background:"#f5f5f5", borderRadius:8, padding:14, cursor:"pointer" }}>
+                  <div style={{ fontSize:11, color:"#888", marginBottom:4 }}>수입 관리</div>
+                  <div style={{ fontSize:22, fontWeight:500 }}>{importRows.filter(r => !r.sample && r.stage !== "입고 완료").length}건 진행</div>
+                </div>
                 <div onClick={() => goTab("staff")} style={{ background:"#f5f5f5", borderRadius:8, padding:14, cursor:"pointer" }}>
                   <div style={{ fontSize:11, color:"#888", marginBottom:4 }}>직원</div>
                   <div style={{ fontSize:22, fontWeight:500 }}>{staffList.length}명</div>
@@ -1225,6 +1238,8 @@ export default function App() {
               </table>
             </div>
           )}
+
+          {tab==="import" && <ImportTab user={user} isAdmin={user.email === ADMIN_EMAIL} isMobile={isMobile} />}
 
           {tab==="chat" && <ChatTab user={user} channel={channel} />}
         </div>

@@ -1,0 +1,79 @@
+/* 수입 관리 탭 전용 스타일 (imp- 접두사로 다른 화면과 겹치지 않게) */
+.imp { font-size: 14px; line-height: 1.45; color: #222; }
+.imp input, .imp select, .imp textarea {
+  font: inherit; color: #222; background: #fafafa; border: 1px solid #ddd; border-radius: 6px;
+  padding: 5px 7px; width: 100%; box-sizing: border-box;
+}
+.imp input:focus, .imp select:focus { outline: 2px solid #185FA5; outline-offset: -1px; }
+.imp-num { text-align: right; font-variant-numeric: tabular-nums; }
+.imp-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.imp-seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.imp-seg button {
+  padding: 4px 14px; border-radius: 20px; border: 1px solid #ddd; background: #fff; color: #555; cursor: pointer; font-size: 12px;
+}
+.imp-seg button.on { background: #185FA5; border-color: #185FA5; color: #fff; }
+.imp-notice { background: #f5f5f5; border-left: 3px solid #185FA5; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; color: #555; font-size: 13px; }
+.imp-notice.imp-err { border-left-color: #E24B4A; color: #A32D2D; }
+.imp-layout { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .imp-layout { grid-template-columns: 1fr; } }
+.imp-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; min-width: 0; }
+.imp-listhead { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e8e8e8; }
+.imp-row { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+.imp-row:last-child { border-bottom: 0; }
+.imp-row:hover { background: #f8f8f8; }
+.imp-row.sel { background: #E6F1FB; box-shadow: inset 3px 0 0 #185FA5; }
+.imp-row .t { font-weight: 500; }
+.imp-row .s { color: #888; font-size: 12px; }
+.imp-stage { font-size: 12px; color: #888; text-align: right; }
+.imp-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #F1EFE8; color: #5F5E5A; font-size: 11px; white-space: nowrap; }
+.imp-chip.imp-sample { background: transparent; border: 1px dashed #854F0B; color: #854F0B; }
+.imp-mono { font-variant-numeric: tabular-nums; }
+.imp-mute { color: #888; font-size: 13px; }
+.imp-btn { border: 1px solid #ddd; background: #fff; color: #333; padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+.imp-btn.imp-primary { background: #185FA5; border-color: #185FA5; color: #fff; }
+.imp-btn.imp-danger { color: #E24B4A; border-color: #fcc; }
+.imp-btn.imp-small { padding: 3px 10px; font-size: 12px; }
+.imp-detail { padding: 14px 16px; }
+.imp-dhead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 8px; }
+.imp-dhead h2 { margin: 0 0 2px; font-size: 17px; font-weight: 500; }
+.imp-blk { border-top: 1px solid #eee; padding: 14px 0; }
+.imp-blk h3 { margin: 0 0 10px; font-size: 13px; color: #888; font-weight: 500; }
+.imp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px 12px; }
+.imp-f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #888; }
+.imp-scroll { overflow-x: auto; }
+.imp-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.imp-table th, .imp-table td { padding: 5px 5px; border-bottom: 1px solid #f0f0f0; text-align: left; vertical-align: middle; }
+.imp-table th { font-size: 12px; color: #888; font-weight: 400; }
+.imp-table .r { text-align: right; }
+.imp-docs { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.imp-docs label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.imp-docs input { width: auto; }
+.imp-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.imp-hint { font-size: 12px; color: #888; margin-top: 4px; }
+.imp-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+.imp-kpi { background: #f7f7f7; border-radius: 8px; padding: 10px 12px; }
+.imp-kpi .k { font-size: 12px; color: #888; }
+.imp-kpi .v { font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.imp-kpi.main { background: #E6F1FB; }
+.imp-kpi.main .v { color: #185FA5; }
+.imp-confirm { background: #FCEBEB; border-radius: 8px; padding: 10px; margin: 8px 0; font-size: 13px; }
+.imp-empty { padding: 28px; text-align: center; color: #aaa; }
+.imp-paid { opacity: .55; }
+.imp-tlh { font-size: 13px; color: #888; font-weight: 500; margin: 14px 14px 6px; }
+.imp-tli { display: grid; grid-template-columns: 96px 76px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.imp-tli:hover { background: #f8f8f8; }
+.imp-tli .d { font-variant-numeric: tabular-nums; font-size: 13px; }
+.imp-tli .dd { font-weight: 500; font-variant-numeric: tabular-nums; font-size: 13px; }
+.imp-tli .dd.over { color: #A32D2D; }
+.imp-tli .dd.soon { color: #854F0B; }
+.imp-tli .dd.later { color: #888; }
+@media (max-width: 600px) {
+  .imp-tli { grid-template-columns: 1fr auto; }
+  .imp-tli .d { grid-column: 1; }
+  .imp-tli .imp-kind { justify-self: end; }
+}
+.imp-kind { font-size: 11px; padding: 2px 8px; border-radius: 5px; background: #F1EFE8; color: #5F5E5A; text-align: center; }
+.imp-kind.pay { background: #FAEEDA; color: #854F0B; }
+.imp-kind.usance { background: #EEEDFE; color: #534AB7; }
+.imp-kind.arr { background: #E6F1FB; color: #185FA5; }
+.imp-kind.vat { background: #F1EFE8; color: #5F5E5A; }
